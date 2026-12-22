@@ -57,11 +57,11 @@ must_fail "./src/bam2fastq --bam  tests/no_qual.bam --out tmpf1.fastq.gz --10xV2
 must_fail "./src/bam2fastq --bam  tests/no_qual.bam --out tmpf1.fastq.gz --10xV3"
 
 must_succeed "./src/bam2fastq -h"
-must_succeed "[ `./src/bam2fastq --bam  tests/no_qual.bam --out tmpf1 && ./src/fastq_info tmpf1.fastq.gz 2> /dev/null && zcat tmpf1.fastq.gz|wc -l|cut -f 1 -d\ ` \> 0 ] "
+must_succeed "[ `./src/bam2fastq --bam  tests/no_qual.bam --out tmpf1 && ./src/fastq_info tmpf1.fastq.gz 2> /dev/null && gzip -dc tmpf1.fastq.gz | wc -l | tr -d ' ' ` \> 0 ] "
 
-must_succeed " [ `./src/bam2fastq --bam  tests/test.bam --out tmpf2 && ./src/fastq_info tmpf2.fastq.gz 2> /dev/null && zcat tmpf2.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` \> 0 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/test.bam --out tmpf2 && ./src/fastq_info tmpf2.fastq.gz 2> /dev/null && gzip -dc tmpf2.fastq.gz | grep '^@' | wc -l | tr -d ' ' ` \> 0 ]"
 
-must_succeed " [ `./src/bam2fastq --bam  tests/test10.bam --out tmpf2 -X && ./src/fastq_info tmpf2_R1.fastq.gz 2> /dev/null && zcat tmpf2_R2.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` \> 0 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/test10.bam --out tmpf2 -X && ./src/fastq_info tmpf2_R1.fastq.gz 2> /dev/null && gzip -dc tmpf2_R2.fastq.gz | grep '^@' | wc -l | tr -d ' ' ` \> 0 ]"
 
 must_fail "./src/bam2fastq --bam  tests/test.bam --out tmpf2 -X "
 
@@ -69,19 +69,19 @@ must_succeed " ./src/bam2fastq --bam  tests/test10.bam --out tmpf5  && [ ! -e tm
 
 must_succeed " ./src/bam2fastq --bam  tests/test10.bam --out tmpf6 -X  && [ -e tmpf6_R1.fastq.gz  ]"
 
-must_succeed " [ `./src/bam2fastq --bam  tests/test_one_cell.bam --out tmpf3 && ./src/fastq_info tmpf3.fastq.gz 2> /dev/null && zcat tmpf3.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 4939 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/test_one_cell.bam --out tmpf3 && ./src/fastq_info tmpf3.fastq.gz 2> /dev/null && gzip -dc tmpf3.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 4939 ]"
 
-must_succeed " [ ` ./src/bam2fastq --bam  tests/test_annot.bam --out tmpf4 && ./src/fastq_info tmpf4.fastq.gz > /dev/null && zcat tmpf4.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 724 ]"
+must_succeed " [ ` ./src/bam2fastq --bam  tests/test_annot.bam --out tmpf4 && ./src/fastq_info tmpf4.fastq.gz > /dev/null && gzip -dc tmpf4.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 724 ]"
 
-must_succeed " [ ` ./src/bam2fastq --bam  tests/test_annot2.bam --out tmpf5 && ./src/fastq_info tmpf5.fastq.gz > /dev/null && zcat tmpf5.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 57412 ]"
+must_succeed " [ ` ./src/bam2fastq --bam  tests/test_annot2.bam --out tmpf5 && ./src/fastq_info tmpf5.fastq.gz > /dev/null && gzip -dc tmpf5.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 57412 ]"
 
-must_succeed " [ `./src/bam2fastq --bam  tests/trans.bam --out tmpf6 && ./src/fastq_info tmpf6.fastq.gz > /dev/null && zcat tmpf6.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 497978 ]"
-must_succeed " [ `./src/bam2fastq --bam  tests/se.bam --out tmpf7 && ./src/fastq_info tmpf7.fastq.gz > /dev/null && zcat tmpf7.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 2 ]"
-must_succeed " [ `./src/bam2fastq --bam  tests/pe.bam --out tmpf8 && ./src/fastq_info tmpf8_1.fastq.gz tmpf8_2.fastq.gz > /dev/null && zcat tmpf8_1.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 2 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/trans.bam --out tmpf6 && ./src/fastq_info tmpf6.fastq.gz > /dev/null && gzip -dc tmpf6.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 497978 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/se.bam --out tmpf7 && ./src/fastq_info tmpf7.fastq.gz > /dev/null && gzip -dc tmpf7.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 2 ]"
+must_succeed " [ `./src/bam2fastq --bam  tests/pe.bam --out tmpf8 && ./src/fastq_info tmpf8_1.fastq.gz tmpf8_2.fastq.gz > /dev/null && gzip -dc tmpf8_1.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 2 ]"
 must_succeed "./src/bam2fastq --bam  tests/no_qual.bam --out tmpf1 && ./src/fastq_info tmpf1.fastq.gz > /dev/null"
 # 10xV2 and 10xV3
-must_succeed "[ `./src/bam2fastq --bam  tests/test10.bam --out tmpf1 --10xV2 && ./src/fastq_info tmpf1_R1.fastq.gz tmpf1_R2.fastq.gz > /dev/null && zcat tmpf1_R1.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 1 ]"
-must_succeed "[ `./src/bam2fastq --bam  tests/test10.bam --out tmpf1 --10xV3 && ./src/fastq_info tmpf1_R1.fastq.gz tmpf1_R2.fastq.gz > /dev/null && zcat tmpf1_R1.fastq.gz|grep '^@'|wc -l|cut -f 1 -d\ ` == 1 ]"
+must_succeed "[ `./src/bam2fastq --bam  tests/test10.bam --out tmpf1 --10xV2 && ./src/fastq_info tmpf1_R1.fastq.gz tmpf1_R2.fastq.gz > /dev/null && gzip -dc tmpf1_R1.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 1 ]"
+must_succeed "[ `./src/bam2fastq --bam  tests/test10.bam --out tmpf1 --10xV3 && ./src/fastq_info tmpf1_R1.fastq.gz tmpf1_R2.fastq.gz > /dev/null && gzip -dc tmpf1_R1.fastq.gz|grep '^@'|wc -l|tr -d ' '` == 1 ]"
 # generate a bam
 must_succeed "./sh/fastq2bam -b ttt1.bam -s 10xV2 -1 tests/pbmc8k_S1_L007_R1_001.fastq.gz -2 tests/pbmc8k_S1_L007_R2_001.fastq.gz"
 must_succeed "./src/bam2fastq --bam  ttt1.bam --out tmpf2 --10xV2 &&zdiff  tmpf2_R1.fastq.gz  tests/pbmc8k_S1_L007_R1_001.fastq.gz && zdiff  tmpf2_R2.fastq.gz  tests/pbmc8k_S1_L007_R2_001.fastq.gz" 
@@ -111,10 +111,10 @@ must_fail  " ./src/bam_umi_count --min_reads 1 --bam tests/test_annot5.bam --uco
 must_fail  " ./src/bam_umi_count --min_reads 1 --bam tests/test_annot5.bam --ucounts xx  -x GX --not_sorted_by_cell --10x"
 
 
-#must_succeed  " [ `./src/bam_umi_count --bam tests/test_annot.bam  --ucounts xx --not_sorted_by_cell && grep -v % xx |wc -l |cut -f 1 -d\ ` ==  89 ]"
+#must_succeed  " [ `./src/bam_umi_count --bam tests/test_annot.bam  --ucounts xx --not_sorted_by_cell && grep -v % xx |wc -l | tr -d ' '` ==  89 ]"
 #must_succeed  "./src/bam_umi_count --bam tests/test_annot.bam  --ucounts test.tmp && ./tests/check_no_dups.sh test.tmp"
 
-must_succeed  " [ `./src/bam_umi_count --min_reads 1 --bam tests/test_annot5.bam  --multi_mapped --ucounts xx --not_sorted_by_cell && grep -v % xx |wc -l |cut -f 1 -d\ ` ==  96 ]"
+must_succeed  " [ `./src/bam_umi_count --min_reads 1 --bam tests/test_annot5.bam  --multi_mapped --ucounts xx --not_sorted_by_cell && grep -v % xx | wc -l | tr -d ' '` ==  96 ]"
 
 must_succeed "printf '@HD\tVN:1.6\n@SQ\tSN:chr1\tLN:1000\nr1\t99\tchr1\t10\t60\t4M\t=\t50\t44\tACGT\tIIII\tCR:Z:AAAA\tRX:Z:TTTT\tGX:Z:GENE_VERY_LONG_FEATURE_ID_0001,GENE_B,GENE_B\nr1\t147\tchr1\t50\t60\t4M\t=\t10\t-44\tACGT\tIIII\tCR:Z:AAAA\tRX:Z:TTTT\tGX:Z:GENE_VERY_LONG_FEATURE_ID_0001,GENE_B,GENE_B\nr2\t99\tchr1\t10\t60\t4M\t=\t50\t44\tACGT\tIIII\tCR:Z:AAAA\tRX:Z:CCCC\tGX:Z:GENE_VERY_LONG_FEATURE_ID_0001,GENE_B,GENE_B\n' | samtools view -b - > tmp_umi_test.bam && ./src/bam_umi_count --min_reads 1 --bam tmp_umi_test.bam --ucounts tmp_umi_mm --rcounts tmp_umi_rmm -x GX -X CR --ignore_sample && [ \$(awk 'NR==2{print \$3}' tmp_umi_mm) -eq 2 ] && [ \$(awk 'NR>2{n++}END{print n+0}' tmp_umi_mm) -eq 2 ] && [ \$(awk 'NR==2{print \$3}' tmp_umi_rmm) -eq 2 ]"
 rm -f tmp_umi_test.bam tmp_umi_mm tmp_umi_mm_rows tmp_umi_mm_cols tmp_umi_rmm tmp_umi_rmm_rows tmp_umi_rmm_cols
@@ -158,7 +158,7 @@ must_succeed  " [ `./src/bam_umi_count --min_reads 1 --bam tests/test_annot5.bam
 must_fail  "./src/bam_umi_count --min_reads 1 --bam tests/test_annot4.bam --ucounts xx --ignore_sample --not_sorted_by_cell --cell_suffix '-123456789' && grep -c 123456789 xx_cols"
 
 
-must_succeed  "[ `./src/bam_umi_count --not_sorted_by_cell --min_reads 1 --bam tests/test_annot5.bam --known_cells tests/known_cells.txt --ucounts xx && cat xx  | wc -l ` -eq 4 ]"
+must_succeed  "[ `./src/bam_umi_count --not_sorted_by_cell --min_reads 1 --bam tests/test_annot5.bam --known_cells tests/known_cells.txt --ucounts xx && cat xx  | wc -l | tr -d ' '` -eq 4 ]"
 
 
 
@@ -197,16 +197,16 @@ must_fail "./src/fastq_trim_poly_at --file tests/a_1xx.fastq.gz --outfile tmp.fa
 must_fail "./src/fastq_trim_poly_at --file tests/a_1xx.fastq.gz --outfile /xxx/tmp.fastq.gz"
 
 # no diff
-must_succeed "./src/fastq_trim_poly_at --file tests/a_1.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 20 && diff <(zcat tests/a_1.fastq.gz) <(zcat tmp.fastq.gz) "
+must_succeed "./src/fastq_trim_poly_at --file tests/a_1.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 20 && diff <(gzip -dc tests/a_1.fastq.gz) <(gzip -dc tmp.fastq.gz) "
 
-must_succeed "./src/fastq_trim_poly_at --file tests/poly_at.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 3 && diff <(zcat tests/poly_at_len3.fastq.gz) <(zcat tmp.fastq.gz) "
+must_succeed "./src/fastq_trim_poly_at --file tests/poly_at.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 3 && diff <(gzip -dc tests/poly_at_len3.fastq.gz) <(gzip -dc tmp.fastq.gz) "
 
-must_succeed "./src/fastq_trim_poly_at --file tests/poly_at.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 300 --min_len 1 && diff <(zcat tests/poly_at.fastq.gz) <(zcat tmp.fastq.gz) "
+must_succeed "./src/fastq_trim_poly_at --file tests/poly_at.fastq.gz --outfile tmp.fastq.gz --min_poly_at_len 300 --min_len 1 && diff <(gzip -dc tests/poly_at.fastq.gz) <(gzip -dc tmp.fastq.gz) "
 
-must_succeed "zcat tests/poly_at.fastq.gz | ./src/fastq_trim_poly_at --file - --outfile tmp.fastq.gz --min_poly_at_len 300 --min_len 1 && diff <(zcat tests/poly_at.fastq.gz) <(zcat tmp.fastq.gz) " 
+must_succeed "gzip -dc tests/poly_at.fastq.gz | ./src/fastq_trim_poly_at --file - --outfile tmp.fastq.gz --min_poly_at_len 300 --min_len 1 && diff <(gzip -dc tests/poly_at.fastq.gz) <(gzip -dc tmp.fastq.gz) " 
 
-must_succeed "diff <(zcat tests/poly_at.fastq.gz | ./src/fastq_trim_poly_at --file - --outfile -  --min_poly_at_len 300 --min_len 1|zcat ) <(zcat tests/poly_at.fastq.gz) "
-must_succeed "printf '@r1\nACGTACGTA\n+\nIIIIIIIII\n' > tmp_9bp.fq && ./src/fastq_trim_poly_at --file tmp_9bp.fq --outfile tmp.fastq.gz --min_len 10 && [ \$(zcat tmp.fastq.gz | wc -l) -eq 0 ] && rm -f tmp_9bp.fq"
+must_succeed "diff <(gzip -dc tests/poly_at.fastq.gz | ./src/fastq_trim_poly_at --file - --outfile -  --min_poly_at_len 300 --min_len 1|gzip -dc ) <(gzip -dc tests/poly_at.fastq.gz) "
+must_succeed "printf '@r1\nACGTACGTA\n+\nIIIIIIIII\n' > tmp_9bp.fq && ./src/fastq_trim_poly_at --file tmp_9bp.fq --outfile tmp.fastq.gz --min_len 10 && [ \$(gzip -dc tmp.fastq.gz | wc -l|tr -d ' ') -eq 0 ] && rm -f tmp_9bp.fq"
 
 #gcov src/fastq_trim_poly_at
 
@@ -215,8 +215,8 @@ echo "*** fastq_filter_n"
 must_succeed "./src/fastq_filter_n tests/test_21_2.fastq.gz > tmp && diff /dev/null tmp"
 must_fail "./src/fastq_filter_n -n 100 tests/test_21_2.fastq.gz > tmp && diff -q /dev/null tmp"
 must_fail "./src/fastq_filter_n tests/test_21_2.fastq.gz > tmp && diff  tests/test_21_2.fastq.gz tmp"
-must_succeed "./src/fastq_filter_n tests/test_1.fastq.gz > tmp && diff -q <(zcat tests/test_1.fastq.gz) tmp"
-must_succeed "printf '@r1\nACGTACGNT\n+\nIIIIIIIII\n' > tmp_9bp_n.fq && [ \$(./src/fastq_filter_n -n 10 tmp_9bp_n.fq | wc -l) -eq 0 ] && rm -f tmp_9bp_n.fq"
+must_succeed "./src/fastq_filter_n tests/test_1.fastq.gz > tmp && diff -q <(gzip -dc tests/test_1.fastq.gz) tmp"
+must_succeed "printf '@r1\nACGTACGNT\n+\nIIIIIIIII\n' > tmp_9bp_n.fq && [ \$(./src/fastq_filter_n -n 10 tmp_9bp_n.fq | wc -l | tr -d ' ') -eq 0 ] && rm -f tmp_9bp_n.fq"
 must_fail "./src/fastq_filter_n --help"
 must_fail "./src/fastq_filter_n"
 
@@ -236,9 +236,9 @@ must_fail "./src/fastq_num_reads"
 
 ##
 echo "*** fastq_truncate"
-must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 1|wc -l` -eq 4 ]"
-must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 0|wc -l` -eq 0 ]"
-must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 2|wc -l` -eq 8 ]"
+must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 1 | wc -l| tr -d ' '` -eq 4 ]"
+must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 0 | wc -l| tr -d ' '` -eq 0 ]"
+must_succeed "[ `./src/fastq_truncate tests/test_21_2.fastq.gz 2 | wc -l| tr -d ' '` -eq 8 ]"
 must_fail "./src/fastq_truncate tests/test_21_2.fastq.gz"
 must_fail "./src/fastq_truncate --help"
 
@@ -364,8 +364,8 @@ must_succeed ./sh/fastq_validator.sh tests/read-I1_si-ACCGAACA_lane-001-chunk-00
 
 
 echo "*** fastq_filterpair"
-must_succeed "./src/fastq_filterpair tests/test_2.fastq.gz tests/test_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz && diff <(zcat f1.fastq.gz) <(zcat tests/test_2.fastq.gz)"
-must_succeed "./src/fastq_filterpair tests/a_1.fastq.gz tests/a_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz && diff <(zcat f2.fastq.gz) <(zcat tests/a_2.fastq.gz) && diff <(zcat f1.fastq.gz) <(zcat tests/a_1.fastq.gz)"
+must_succeed "./src/fastq_filterpair tests/test_2.fastq.gz tests/test_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz && diff <(gzip -dc f1.fastq.gz) <(gzip -dc tests/test_2.fastq.gz)"
+must_succeed "./src/fastq_filterpair tests/a_1.fastq.gz tests/a_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz && diff <(gzip -dc f2.fastq.gz) <(gzip -dc tests/a_2.fastq.gz) && diff <(gzip -dc f1.fastq.gz) <(gzip -dc tests/a_1.fastq.gz)"
 must_succeed "./src/fastq_filterpair tests/casava.1.8_2.fastq.gz tests/casava.1.8_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz"
 must_succeed "./src/fastq_filterpair tests/casava.1.8_1.fastq.gz tests/casava.1.8_1.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz"
 must_succeed ./src/fastq_filterpair tests/c18_10000_1.fastq.gz tests/c18_10000_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz
@@ -378,7 +378,7 @@ must_fail ./src/fastq_filterpair tests/c18_10000_1.fastq_missing.gz tests/c18_10
 must_fail ./src/fastq_filterpair tests/c18_10000_1.fastq.gz tests/c18_10000_2.fastq.gz  folder/does/not/exist/f1.fastq.gz f2.fastq.gz up.fastq.gz
 
 must_fail "./src/fastq_filterpair --help"
-must_succeed "printf '@r_unpaired/1\nACGT\n+\nIIII\n@r_paired/1\nACGT\n+\nIIII\n' > tmp_fp1.fq && printf '@r_paired/2\nACGT\n+\nIIII\n' > tmp_fp2.fq && ./src/fastq_filterpair tmp_fp1.fq tmp_fp2.fq f1.fastq.gz f2.fastq.gz up.fastq.gz && [ \$(zcat up.fastq.gz | grep -c '^@r_unpaired/1$') -eq 1 ] && rm -f tmp_fp1.fq tmp_fp2.fq"
+must_succeed "printf '@r_unpaired/1\nACGT\n+\nIIII\n@r_paired/1\nACGT\n+\nIIII\n' > tmp_fp1.fq && printf '@r_paired/2\nACGT\n+\nIIII\n' > tmp_fp2.fq && ./src/fastq_filterpair tmp_fp1.fq tmp_fp2.fq f1.fastq.gz f2.fastq.gz up.fastq.gz && [ \$(gzip -dc up.fastq.gz | grep -c '^@r_unpaired/1$') -eq 1 ] && rm -f tmp_fp1.fq tmp_fp2.fq"
 #must_succeed ./src/fastq_filterpair tests/c18_1M_2.fastq.gz tests/c18_1M_2.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz 
 #must_succeed ./src/fastq_filterpair tests/c18_1M_1.fastq.gz tests/c18_1M_1.fastq.gz  f1.fastq.gz f2.fastq.gz up.fastq.gz 
 
@@ -392,14 +392,14 @@ must_succeed ./src/fastq_pre_barcodes --index1 tests/barcode_test_1.fastq.gz  --
 
 must_succeed ./src/fastq_pre_barcodes --index1 tests/barcode_test_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --read1 tests/barcode_test_2.fastq.gz --outfile1 test.fastq.gz -X
 
-must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(zcat test.fastq.gz)  <(zcat tests/pre1.fastq.gz)"
+must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(gzip -dc test.fastq.gz)  <(gzip -dc tests/pre1.fastq.gz)"
 
 rm -f test.fastq.gz
-must_fail "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(zcat test.fastq.gz)  <(zcat tests/pre1.fastq.gz)"
+must_fail "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(gzip -dc test.fastq.gz)  <(gzip -dc tests/pre1.fastq.gz)"
 
-must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(zcat test.fastq.gz)  <(zcat tests/pre2.fastq.gz)"
+must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 10 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(gzip -dc test.fastq.gz)  <(gzip -dc tests/pre2.fastq.gz)"
 
-must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 1 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --sample_read read1 --sample_offset 0  --sample_size 4 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(zcat test.fastq.gz)  <(zcat tests/pre3.fastq.gz)"
+must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 1 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index1 --cell_offset 0 --cell_size 8 --sample_read read1 --sample_offset 0  --sample_size 4 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz && diff -q  <(gzip -dc test.fastq.gz)  <(gzip -dc tests/pre3.fastq.gz)"
 
 must_succeed "./src/fastq_pre_barcodes --index1 tests/barcode_test2_1.fastq.gz --index2 tests/barcode_test2_1.fastq.gz --index3 tests/barcode_test2_1.fastq.gz  --phred_encoding 33 --min_qual 1 --umi_read index1  --umi_offset 0 --umi_size 16 --read1_offset 0 --read1_size -1 --cell_read index2 --cell_offset 0 --cell_size 8 --sample_read index3 --sample_offset 0  --sample_size 4 --read1 tests/barcode_test2_2.fastq.gz --outfile1 test.fastq.gz"
 
