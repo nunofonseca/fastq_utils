@@ -179,7 +179,7 @@ FASTQ_FILE* validate_single_fastq_file(char *f) {
 
 void print_usage(int verbose_usage) {
 
-  printf("Usage: fastq_info [-r -e -s -q -v -h] fastq1 [fastq2 file|pe]\n");
+  printf("Usage: fastq_info [-r -e -s -q -v -l -h] fastq1 [fastq2 file|pe]\n");
   if ( verbose_usage ) {
     printf(" -h  : print this help message\n");
     printf(" -s  : the reads in the two fastq files have the same ordering\n");
@@ -187,6 +187,7 @@ void print_usage(int verbose_usage) {
     printf(" -q  : do not fail if quality encoding cannot be determined\n");
     printf(" -r  : skip check for duplicated readnames\n");
     printf(" -v  : verbose mode (print progress and diagnostic info to stderr)\n");
+    printf(" -l  : legacy output mode (write diagnostics and summary to stderr)\n");
   }
 }
 
@@ -206,6 +207,7 @@ int main(int argc, char **argv ) {
   int empty_ok=FALSE;
   int no_encoding_ok=FALSE;
   int skip_readname_check=FALSE;
+  int legacy_output=FALSE;
   //int fix_dot=FALSE;
   
   int nopt=0;
@@ -213,9 +215,14 @@ int main(int argc, char **argv ) {
   opterr = 0;
   fastq_verbose = FALSE;
   
-  while ((c = getopt (argc, argv, "esfrhqv")) != -1)
+  while ((c = getopt (argc, argv, "esfrhqvl")) != -1)
     switch (c)
       {
+      case 'l':
+	legacy_output=TRUE;
+	fastq_verbose=TRUE;
+	++nopt;
+	break;
       case 'v':
 	fastq_verbose=TRUE;
 	++nopt;
@@ -390,7 +397,7 @@ int main(int argc, char **argv ) {
     fprintf(stderr,"------------------------------------\n");
   }
 
-  FILE* out = stdout;
+  FILE* out = legacy_output ? stderr : stdout;
   if ( num_reads2>0 ) {
     fprintf(out,"Number of reads: %lu %lu\n",num_reads1,num_reads2);
   } else {

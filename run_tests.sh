@@ -308,6 +308,7 @@ must_succeed 	"[ \"\$(./src/fastq_info tests/test_1.fastq.gz | grep 'Read length
 must_succeed 	"[ -z \"\$(./src/fastq_info tests/test_1.fastq.gz 2>&1 >/dev/null)\" ] && [ \$(./src/fastq_info tests/test_1.fastq.gz | wc -l | tr -d ' ') -eq 5 ]"
 must_succeed 	"err=\$(./src/fastq_info tests/test_e1.fastq.gz 2>&1 >/dev/null) && exit 1 || echo \"\$err\" | grep -q 'ERROR:'"
 must_succeed 	"[ -n \"\$(./src/fastq_info -v tests/test_1.fastq.gz 2>&1 >/dev/null)\" ] && [ \$(./src/fastq_info -v tests/test_1.fastq.gz 2>/dev/null | wc -l | tr -d ' ') -eq 5 ]"
+must_succeed 	"[ -z \"\$(./src/fastq_info -l tests/test_1.fastq.gz 2>/dev/null)\" ] && [ \"\$(./src/fastq_info -l tests/test_1.fastq.gz 2>&1 >/dev/null | grep 'Read length:' | cut -f 2 -d:)\" == \" 90 90 90\" ]"
 
 must_succeed 	./src/fastq_info tests/test_30_1.fastq.gz  tests/test_30_2.fastq.gz 
 must_succeed 	./src/fastq_info tests/test_2.fastq.gz 
