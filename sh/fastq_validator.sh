@@ -55,8 +55,8 @@ function file_type {
 		    x=$(file -b  $1| grep -c CRAM)
 		    if [ $x -eq 1 ]; then echo "cram"
 		    else
-			echo "Unsupported file type $x" > /dev/stderr
-			exit 4
+				echo "Unsupported file type $x" > /dev/stderr
+				exit 4
 		    fi		    
 		fi
 	    fi
@@ -68,7 +68,7 @@ function file_extension {
     filename=$(basename "$*")
     ext="${filename##*.}"
     if [ "$ext-" != "$filename-" ]; then
-	echo $ext
+		echo $ext
     fi
 }
 
@@ -108,14 +108,14 @@ if [ "$ext-" == "bam-" ] || [ "$ext-" == "cram-" ]; then
     echo "Checking for unmapped reads"
     UN=`samtools view -c -F 4 $f`
     if [ "$UN-" != "0-" ]; then
-	echo "ERROR: Aligned reads found in $f." > /dev/stderr
-	exit 1
+		echo "ERROR: Aligned reads found in $f." > /dev/stderr
+		exit 1
     fi
 
     UN=`samtools view -c -f 4 $f`
     if [ "$UN-" == "0-" ]; then
-	echo "ERROR: No unaligned reads found in $f." > /dev/stderr
-	exit 1
+		echo "ERROR: No unaligned reads found in $f." > /dev/stderr
+		exit 1
     fi
 
     named_pipe=.`basename .$f`.pipe.fastq
@@ -140,13 +140,14 @@ else
 			set +e
 			echo "Checking integrity of $f..."
 			set -o pipefail
-			tmp_file=$(mktemp  --suffix "`basename .$f`.tmp.gz" -p .)
+#			tmp_file=$(mktemp  --suffix "`basename .$f`.tmp.gz" -p .)
+			tmp_file=$(mktemp "./tmp.$(basename "$f").XXXXXX")
 			rm -f $named_pipe
 			echo "Creating a temporary gzip version of $f as $tmp_file..."
 			bunzip2 -c $f | gzip -c > $tmp_file
 			if [ $? -ne 0 ]; then
-			echo "ERROR: $f: error uncompressing bzip2 file"
-			exit 2
+				echo "ERROR: $f: error uncompressing bzip2 file"
+				exit 2
 			fi
 			echo "Creating a temporary gzip version of $f...done."
 			echo "Checking integrity of $f...complete."
