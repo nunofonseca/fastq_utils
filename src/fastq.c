@@ -35,6 +35,7 @@
 //static char read_buffer[MAX_READ_LENGTH+1];
 
 // public
+int fastq_verbose=TRUE;
 unsigned long index_mem=0;
 char* encodings[]={"33","64","solexa","33 *","sanger"};
 
@@ -439,6 +440,9 @@ void fastq_index_readnames(FASTQ_FILE* fd1,hashtable index,long long start_offse
     }
     PRINT_READS_PROCESSED(fd1->cline/4,100000);
   }  
+  if (fastq_verbose && isatty(STDERR_FILENO) && fd1->cline/4 >= 100000) {
+    fprintf(stderr,"\n");
+  }
   //fastq_close(fd1->fd);
   return;
 }
@@ -462,17 +466,17 @@ char* fastq_get_readname(FASTQ_FILE* fd, FASTQ_ENTRY* e,char* rn,unsigned long *
   if ( fd->readname_format == UNDEF ) {
       fd->is_casava_18=is_casava_1_8_readname(rn);
       if (fd->is_casava_18) {
-        fprintf(stderr,"CASAVA=1.8\n");
+        if (fastq_verbose) fprintf(stderr,"CASAVA=1.8\n");
         fd->readname_format=CASAVA18;
       } else {
 	int is_int_name=is_int_readname(rn);
 	if ( is_int_name ) {
-	  fprintf(stderr,"Read name provided as an integer\n");
+	  if (fastq_verbose) fprintf(stderr,"Read name provided as an integer\n");
 	  fd->readname_format=INTEGERNAME;
 	} else {
 	  int no_suffix=is_nosuffix_readname(rn);
 	  if ( no_suffix ) {
-	    fprintf(stderr,"Read name provided with no suffix\n");
+	    if (fastq_verbose) fprintf(stderr,"Read name provided with no suffix\n");
 	    fd->readname_format=NOP;
 	  } else 
 	    fd->readname_format=DEFAULT;
@@ -483,7 +487,7 @@ char* fastq_get_readname(FASTQ_FILE* fd, FASTQ_ENTRY* e,char* rn,unsigned long *
   if ( fd->space==UNDEFSPACE ) {
     fd->space=is_color_space(e->seq,fd);
     if ( fd->space==COLORSPACE ) {
-      fprintf(stderr,"Color space\n");
+      if (fastq_verbose) fprintf(stderr,"Color space\n");
     }
   }
   
