@@ -28,7 +28,7 @@ else
     FILES=$*
 fi
 
-IS_PE=${#FILES[@]}
+#IS_PE=${#FILES[@]}
 
 if [ "$1-" == "-" ]; then
     echo "ERROR: fastq_validator.sh file1 [file2|pe]" 
@@ -65,7 +65,7 @@ function file_type {
 }
 
 function file_extension {
-    filename=$(basename $*)
+    filename=$(basename "$*")
     ext="${filename##*.}"
     if [ "$ext-" != "$filename-" ]; then
 	echo $ext
@@ -129,32 +129,32 @@ else
     FILES2PROCESS=
     FILES2DELETE=
     for f in $FILES; do
-	ext=`file_extension $f`
-	if [ "-$ext" == "-" ]; then
-	    ext=$(file_type $f)
-	    echo "File $f does not have an extension, assuming that it is '.$ext'"
-	fi
-	if [ "-$ext" == "-bz2" ] || [ "-$ext" == "-bzip2" ] ; then
-	    echo BZIP file
-	    # check integrity
-	    set +e
-	    echo "Checking integrity of $f..."
-	    set -o pipefail
-	    tmp_file=$(mktemp  --suffix `basename .$f`.tmp.gz -p .)
-	    rm -f $named_pipe
-	    echo "Creating a temporary gzip version of $f as $tmp_file..."
-	    bunzip2 -c $f | gzip -c > $tmp_file
-	    if [ $? -ne 0 ]; then
-		echo "ERROR: $f: error uncompressing bzip2 file"
-		exit 2
-	    fi
-	    echo "Creating a temporary gzip version of $f...done."
-	    echo "Checking integrity of $f...complete."
-	    FILES2PROCESS="$FILES2PROCESS $tmp_file"
-	    FILES2DELETE="$FILES2DELETE $tmp_file"
-	else
-	    FILES2PROCESS="$FILES2PROCESS $f"
-	fi
+		ext=`file_extension $f`
+		if [ "-$ext" == "-" ]; then
+			ext=$(file_type $f)
+			echo "File $f does not have an extension, assuming that it is '.$ext'"
+		fi
+		if [ "-$ext" == "-bz2" ] || [ "-$ext" == "-bzip2" ] ; then
+			echo BZIP file
+			# check integrity
+			set +e
+			echo "Checking integrity of $f..."
+			set -o pipefail
+			tmp_file=$(mktemp  --suffix "`basename .$f`.tmp.gz" -p .)
+			rm -f $named_pipe
+			echo "Creating a temporary gzip version of $f as $tmp_file..."
+			bunzip2 -c $f | gzip -c > $tmp_file
+			if [ $? -ne 0 ]; then
+			echo "ERROR: $f: error uncompressing bzip2 file"
+			exit 2
+			fi
+			echo "Creating a temporary gzip version of $f...done."
+			echo "Checking integrity of $f...complete."
+			FILES2PROCESS="$FILES2PROCESS $tmp_file"
+			FILES2DELETE="$FILES2DELETE $tmp_file"
+		else
+			FILES2PROCESS="$FILES2PROCESS $f"
+		fi
     done
 fi
 ## validating
@@ -163,13 +163,13 @@ failed=0
 if [ $(echo $FILES2PROCESS|wc -w) -gt 1 ]; then
     echo "Checking each fastq file independently..."
     for f in $FILES2PROCESS; do
-	echo "Checking $f..."
-	set +e
-	fastq_info $f
-	estatus=$?
-	let failed=(failed*10)+$estatus
-	set -eT
-	echo "Checking $f ($estatus)...done."
+		echo "Checking $f..."
+		set +e
+		fastq_info $f
+		estatus=$?
+		let failed=\(failed*10\)+$estatus
+		set -eT
+		echo "Checking $f ($estatus)...done."
     done
     ##
     if [ $failed -eq 0 ]; then
