@@ -1,0 +1,35 @@
+name: macOS CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: brew install wget xz
+
+      - name: Build dependencies
+        run: |
+          BREW_PREFIX="$(brew --prefix)"
+          export CPATH="$BREW_PREFIX/include"
+          export LIBRARY_PATH="$BREW_PREFIX/lib"
+          ./install_deps.sh
+
+      - name: Build and install
+        run: |
+          make
+          make install
+
+      - name: Run tests
+        run: |
+          export PATH="$PWD/bin:$PATH"
+          make tests
