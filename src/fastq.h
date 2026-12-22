@@ -20,7 +20,7 @@
 #
 # =========================================================
 */
-#define VERSION "0.25.5"
+#define VERSION "0.26.0"
 
 #define DEFAULT  0
 #define CASAVA18 1

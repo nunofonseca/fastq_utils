@@ -1,4 +1,4 @@
-VERSION=0.25.5
+VERSION=0.26.0
 # Requires zlib >= 1.4 and samtools/htslib >= 1.25
 CPPCHECK?=cppcheck
 CPPCHECK_FLAGS?=--language=c --enable=warning,style,performance,portability --suppress=missingIncludeSystem --error-exitcode=1
