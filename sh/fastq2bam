@@ -41,7 +41,7 @@ function gen_bam() {
     ## bam should not be empty
     if [ "-$(samtools view -c $bam_file)" == "-0" ]; then
 	perror "All reads discarded - please check the warnings"
-	rm -f $bam_file
+	rm -f "$bam_file"
 	exit 1
     fi
 
@@ -75,20 +75,20 @@ do
     case $Option in
         X ) _10x_compat="--10x";;
         b ) bam_file=$OPTARG;;
-	s ) schema=$OPTARG;;
-	a ) schema=$OPTARG;;
-	1 ) fastq_file1=$OPTARG;;
-	2 ) fastq_file2=$OPTARG;;
-	3 ) fastq_file3=$OPTARG;;
-	4 ) fastq_file4=$OPTARG;;
-	c ) cell_barcode_offset=$OPTARG;;
-	C ) cell_barcode_size=$OPTARG;;
-	u ) umi_barcode_offset=$OPTARG;;
-	U ) umi_barcode_size=$OPTARG;;
-	z ) sample_barcode_offset=$OPTARG;;
-	Z ) sample_barcode_size=$OPTARG;;
+        s ) schema=$OPTARG;;
+        a ) schema=$OPTARG;;
+        1 ) fastq_file1=$OPTARG;;
+        2 ) fastq_file2=$OPTARG;;
+        3 ) fastq_file3=$OPTARG;;
+        4 ) fastq_file4=$OPTARG;;
+        c ) cell_barcode_offset=$OPTARG;;
+        C ) cell_barcode_size=$OPTARG;;
+        u ) umi_barcode_offset=$OPTARG;;
+        U ) umi_barcode_size=$OPTARG;;
+        z ) sample_barcode_offset=$OPTARG;;
+        Z ) sample_barcode_size=$OPTARG;;
         h ) usage; exit 0;;
-	\?) exit 1;;
+    	\?) exit 1;;
     esac
 done
 
@@ -106,21 +106,21 @@ fi
 #out_bam=$2
 #shift 2
 
-pinfo schema=$schema
-pinfo bam_file=$bam_file
-pinfo fastq1=$fastq_file1
-pinfo fastq2=$fastq_file2
-pinfo fastq3=$fastq_file3
+pinfo "schema=$schema"
+pinfo "bam_file=$bam_file"
+pinfo "fastq1=$fastq_file1"
+pinfo "fastq2=$fastq_file2"
+pinfo "fastq3=$fastq_file3"
 
 
 if [ "$schema-"  == "10xV2-" ]; then
     # index1=R1 file index2=I1 reads=R2
     if [ "$fastq_file2-"  == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 cell#16|umi#10 -2 cdna -3 [-3 sample#8]"
-	echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz [-3 *I1*.fastq.gz]"
-	usage
-	exit 1
+        echo "Missing files for $schema:"
+        echo "-1 cell#16|umi#10 -2 cdna -3 [-3 sample#8]"
+        echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz [-3 *I1*.fastq.gz]"
+        usage
+        exit 1
     fi
     set_default_value "umi_barcode_offset" 16
     set_default_value "umi_barcode_size" 10
@@ -129,9 +129,9 @@ if [ "$schema-"  == "10xV2-" ]; then
 
     cmd="fastq_pre_barcodes --read1 $fastq_file2 --index1 $fastq_file1 --umi_read index1 --umi_offset $umi_barcode_offset --umi_size $umi_barcode_size --cell_read index1 --cell_offset $cell_barcode_offset --cell_size $cell_barcode_size  $_10x_compat"
     if [ "$fastq_file3-" != "-" ]; then
-	set_default_value "sample_barcode_offset" 0
-	set_default_value "sample_barcode_size" 8
-	cmd="$cmd --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
+        set_default_value "sample_barcode_offset" 0
+        set_default_value "sample_barcode_size" 8
+        cmd="$cmd --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
     fi
     gen_bam $cmd
     exit 0
@@ -140,11 +140,11 @@ fi
 if [ "$schema-"  == "10xV3-" ]; then
     # index1=R1 file index2=I1 reads=R2
     if [ "$fastq_file2-"  == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 cell#16|umi#12 -2 cdna -3 [-3 sample#8]"
-	echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz [-3 *I1*.fastq.gz]"
-	usage
-	exit 1
+        echo "Missing files for $schema:"
+        echo "-1 cell#16|umi#12 -2 cdna -3 [-3 sample#8]"
+        echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz [-3 *I1*.fastq.gz]"
+        usage
+        exit 1
     fi
     set_default_value "umi_barcode_offset" 16
     set_default_value "umi_barcode_size" 12
@@ -153,9 +153,9 @@ if [ "$schema-"  == "10xV3-" ]; then
 
     cmd="fastq_pre_barcodes --read1 $fastq_file2 --index1 $fastq_file1 --umi_read index1 --umi_offset $umi_barcode_offset --umi_size $umi_barcode_size --cell_read index1 --cell_offset $cell_barcode_offset --cell_size $cell_barcode_size  $_10x_compat"
     if [ "$fastq_file3-" != "-" ]; then
-	set_default_value "sample_barcode_offset" 0
-	set_default_value "sample_barcode_size" 8
-	cmd="$cmd --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
+        set_default_value "sample_barcode_offset" 0
+        set_default_value "sample_barcode_size" 8
+        cmd="$cmd --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
     fi
     gen_bam $cmd
     exit 0
@@ -165,11 +165,11 @@ fi
 if [ "$schema-"  == "10xV1-" ]; then
     # index1=read2/I7, index2=I5
     if [ "$fastq_file2-"  == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 cdna  -2 cell#14|umi#10 [-3 sample#8]"
-	echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz  [-3 *I5*.fastq.gz]"
-	usage
-	exit 1
+        echo "Missing files for $schema:"
+        echo "-1 cdna  -2 cell#14|umi#10 [-3 sample#8]"
+        echo "e.g., -1 *R1*.fastq.gz -2 *R2*.fastq.gz  [-3 *I5*.fastq.gz]"
+        usage
+        exit 1
     fi
     set_default_value "umi_barcode_offset" 14
     set_default_value "umi_barcode_size" 10
@@ -178,9 +178,9 @@ if [ "$schema-"  == "10xV1-" ]; then
 
     cmd="fastq_pre_barcodes --read1 $fastq_file1 --index1 $fastq_file2 --index1 $fastq_file2 --umi_read index1 --umi_offset $umi_barcode_offset --umi_size $umi_barcode_size --cell_read index1 --cell_offset $cell_barcode_offset --cell_size $cell_barcode_size  $_10x_compat"
     if [ "$fastq_file3-" != "-" ]; then
-	set_default_value "sample_barcode_offset" 0
-	set_default_value "sample_barcode_size" 8
-	cmd="$cmd  --index2 $fastq_file2 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
+        set_default_value "sample_barcode_offset" 0
+        set_default_value "sample_barcode_size" 8
+        cmd="$cmd  --index2 $fastq_file2 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size" 
     fi
     gen_bam $cmd
     exit 0
@@ -193,11 +193,11 @@ if [ "$schema-"  == "10xV1a-" ]; then
     # fastq_file3 = index1=*I1* = cell barcode
     # fastq_file4 = index2=*I2* = sample barcodes
     if [ "$fastq_file2-"  == "-" ] || [ "$fastq_file3-" == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 cdna  -2 umi#10 -3 cell#14 [-4 sample#8]"
-	echo "e.g., -1 *RA_1.fastq.gz -2 *RA_2.fastq.gz -3 *I1*.fastq.gz [-4 *I2*.fastq.gz]"
-	usage
-	exit 1
+        echo "Missing files for $schema:"
+        echo "-1 cdna  -2 umi#10 -3 cell#14 [-4 sample#8]"
+        echo "e.g., -1 *RA_1.fastq.gz -2 *RA_2.fastq.gz -3 *I1*.fastq.gz [-4 *I2*.fastq.gz]"
+        usage
+        exit 1
     fi
     set_default_value "umi_barcode_offset" 0
     set_default_value "umi_barcode_size" 10
@@ -206,9 +206,9 @@ if [ "$schema-"  == "10xV1a-" ]; then
 
     cmd="fastq_pre_barcodes --read1 $fastq_file1 --index2 $fastq_file2 --index1 $fastq_file3 --umi_read index2 --umi_offset  $umi_barcode_offset --umi_size  $umi_barcode_size --cell_read index1 --cell_offset  $cell_barcode_offset --cell_size $cell_barcode_size  $_10x_compat"
     if [ "$fastq_file4-"  != "-" ]; then
-	set_default_value "sample_barcode_offset" 0
-	set_default_value "sample_barcode_size" 8
-	cmd="$cmd  --index3 $fastq_file4 --sample_read index3 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size"
+        set_default_value "sample_barcode_offset" 0
+        set_default_value "sample_barcode_size" 8
+        cmd="$cmd  --index3 $fastq_file4 --sample_read index3 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size"
     fi
     gen_bam $cmd
     exit 0
@@ -219,11 +219,11 @@ if [ "$schema-"  == "10xV1i-" ]; then
     # fastq_file2 = index1=*I1* = cell barcode
     # fastq_file3 = index2=*I2* = sample barcodes
     if [ "$fastq_file2-"  == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 cdna/umi#10 -2 cell#14  [-3 sample#8]"
-	echo "e.g., -1 *RA*.fastq.gz -2 *I1*.fastq.gz [-3 *I2*.fastq.gz]"
-	usage
-	exit 1
+        echo "Missing files for $schema:"
+        echo "-1 cdna/umi#10 -2 cell#14  [-3 sample#8]"
+        echo "e.g., -1 *RA*.fastq.gz -2 *I1*.fastq.gz [-3 *I2*.fastq.gz]"
+        usage
+        exit 1
     fi
     set_default_value "umi_barcode_offset" 0
     set_default_value "umi_barcode_size" 10
@@ -232,9 +232,9 @@ if [ "$schema-"  == "10xV1i-" ]; then
 
     cmd="fastq_pre_barcodes --read1 $fastq_file1 --index3 $fastq_file1 --index1 $fastq_file2 --umi_read index3 --umi_offset $umi_barcode_offset --umi_size $umi_barcode_size --cell_read index1 --cell_offset $cell_barcode_offset --cell_size $cell_barcode_size --interleaved read1,index3  $_10x_compat"
     if [ "$fastq_file3-"  != "-" ]; then
-	set_default_value "sample_barcode_offset" 0
-	set_default_value "sample_barcode_size" 8
-	cmd="$cmd  --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size"
+        set_default_value "sample_barcode_offset" 0
+        set_default_value "sample_barcode_size" 8
+        cmd="$cmd  --index2 $fastq_file3 --sample_read index2 --sample_offset $sample_barcode_offset --sample_size $sample_barcode_size"
     fi
     gen_bam $cmd
     exit 0
@@ -244,12 +244,12 @@ fi
 if [ "$schema-"  == "drop-seq-" ]; then
     pinfo "schema $schema under development"
     if [ "$fastq_file2-"  == "-" ]; then
-	echo "Missing files for $schema:"
-	echo "-1 umi#8|cell#12 -2 cdna"
-	echo "e.g., -1 *_1.fastq.gz -2 *_2.fastq.gz"
-	usage
-	exit 1
-    fi
+        echo "Missing files for $schema:"
+        echo "-1 umi#8|cell#12 -2 cdna"
+        echo "e.g., -1 *_1.fastq.gz -2 *_2.fastq.gz"
+        usage
+        exit 1
+        fi
     # fastq_file1 = cell(12) umi(8)
     # fastq_file2 = cdna
     set_default_value "umi_barcode_offset" 12
@@ -266,7 +266,7 @@ fi
 if [ "$schema-"  == "none-" ]; then
     cmd="fastq_pre_barcodes --read1 $fastq_file1"
     if [ "$fastq_file2-" != "-" ]; then
-	cmd="$cmd  --read2 $fastq_file2" 
+    	cmd="$cmd  --read2 $fastq_file2" 
     fi
     gen_bam $cmd
     exit 0
