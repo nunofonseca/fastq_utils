@@ -519,16 +519,15 @@ must_fail "./src/bam_add_tags --inbam tests/trans_small.bam --outbam /tmp.bam --
 
 #gcov src/bam_add_tags
 
-
-
 rm -f out_prefix_*.fastq.gz tmp.*.bam
 
 #gcov src/fastq_split_interleaved
 
 must_succeed ./src/fastq_tests
+echo "Running gcov (if not compiled with required flags it is expected to fail - ignore errors)..."
 gcov src/fastq_tests
 make -B -C src gcov
-
+echo "Running gcov...done."
 echo Failed tests: $num_failed
 exit $num_failed
 
