@@ -309,6 +309,33 @@ must_succeed 	"[ -z \"\$(./src/fastq_info tests/test_1.fastq.gz 2>&1 >/dev/null)
 must_succeed 	"err=\$(./src/fastq_info tests/test_e1.fastq.gz 2>&1 >/dev/null) && exit 1 || echo \"\$err\" | grep -q 'ERROR:'"
 must_succeed 	"[ -n \"\$(./src/fastq_info -v tests/test_1.fastq.gz 2>&1 >/dev/null)\" ] && [ \$(./src/fastq_info -v tests/test_1.fastq.gz 2>/dev/null | wc -l | tr -d ' ') -eq 5 ]"
 must_succeed 	"[ -z \"\$(./src/fastq_info -l tests/test_1.fastq.gz 2>/dev/null)\" ] && [ \"\$(./src/fastq_info -l tests/test_1.fastq.gz 2>&1 >/dev/null | grep 'Read length:' | cut -f 2 -d:)\" == \" 90 90 90\" ]"
+must_succeed 	./src/fastq_info -v tests/casava.1.8i.fastq.gz pe
+must_succeed 	./src/fastq_info -v tests/test_21_1.fastq.gz
+must_succeed 	./src/fastq_info -v tests/test_solid_1.fastq.gz tests/test_solid_2.fastq.gz
+
+# test verbose TTY progress (>= 100000 reads with stderr attached to a PTY)
+awk 'BEGIN{for(i=1;i<=100000;i++) printf "@%d\nA\n+\nI\n",i}' > tmp_100k.fq
+awk 'BEGIN{for(i=1;i<=50000;i++) printf "@%d\nA\n+\nI\n@%d\nA\n+\nI\n",i,i}' > tmp_100k_pe.fq
+must_succeed 	"python3 -c '
+import os, pty, subprocess
+for args in [[\"-v\", \"tmp_100k.fq\"], [\"-v\", \"-r\", \"tmp_100k.fq\"], [\"-v\", \"tmp_100k.fq\", \"tmp_100k.fq\"], [\"-v\", \"-r\", \"-s\", \"tmp_100k.fq\", \"tmp_100k.fq\"], [\"-v\", \"tmp_100k_pe.fq\", \"pe\"]]:
+    m, s = pty.openpty()
+    p = subprocess.Popen([\"./src/fastq_info\"] + args, stdout=subprocess.DEVNULL, stderr=s, close_fds=True)
+    os.close(s)
+    out = b\"\"
+    while True:
+        try:
+            d = os.read(m, 4096)
+            if not d:
+                break
+            out += d
+        except OSError:
+            break
+    os.close(m)
+    if p.wait() != 0 or b\"Reads processed: 100000\" not in out:
+        raise SystemExit(1)
+'"
+rm -f tmp_100k.fq tmp_100k_pe.fq
 
 must_succeed 	./src/fastq_info tests/test_30_1.fastq.gz  tests/test_30_2.fastq.gz 
 must_succeed 	./src/fastq_info tests/test_2.fastq.gz 
