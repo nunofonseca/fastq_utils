@@ -58,6 +58,7 @@ typedef long FASTQ_READ_OFFSET;
 #define DEFAULT_HASHSIZE 39000001
 
 #include "hash.h"
+#include <unistd.h>
 #include <zlib.h> 
 
 
@@ -79,8 +80,9 @@ typedef long FASTQ_READ_OFFSET;
 #define SYS_INT_ERROR_EXIT_STATUS 2
 #define FASTQ_FORMAT_ERROR_EXIT_STATUS 3
 
-#define PRINT_READS_PROCESSED(c,n) { if (c%n==0) { fprintf(stderr,"\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b%lu",c);fflush(stderr); }}
+#define PRINT_READS_PROCESSED(c,n) { if (fastq_verbose && ((c)%(n)==0) && isatty(STDERR_FILENO)) { fprintf(stderr,"\rReads processed: %lu",(unsigned long)(c));fflush(stderr); }}
 
+extern int fastq_verbose;
 extern unsigned long index_mem;
 extern char* encodings[];
 

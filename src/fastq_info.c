@@ -57,7 +57,7 @@ static inline unsigned int median_rl(FASTQ_FILE* fd1,FASTQ_FILE* fd2) {
 FASTQ_FILE* validate_interleaved(char *f) {
   //unsigned long cline=1;
 
-  fprintf(stderr,"Paired-end interleaved\n");
+  if (fastq_verbose) fprintf(stderr,"Paired-end interleaved\n");
 
   FASTQ_FILE* fd1=fastq_new(f,FALSE,"r");
   fastq_is_pe(fd1);
@@ -99,7 +99,7 @@ FASTQ_FILE* validate_interleaved(char *f) {
     PRINT_READS_PROCESSED(fd1->cline/4,100000);
     nreads1+=2;
   }
-  printf("\n");
+  if (fastq_verbose && isatty(STDERR_FILENO) && fd1->cline/4 >= 100000) fprintf(stderr,"\n");
   //close_fastq(fdf); ???
   //fastq_destroy(fd1);
   return(fd1);
@@ -150,7 +150,7 @@ FASTQ_FILE* validate_paired_sorted_fastq_file(char *f1,char *f2) {
       PRINT_ERROR("Premature end of file1");
       exit(FASTQ_FORMAT_ERROR_EXIT_STATUS);
   }
-  printf("\n");
+  if (fastq_verbose && isatty(STDERR_FILENO) && fd1->cline/2 >= 100000) fprintf(stderr,"\n");
   return(fd1);
 }
 
@@ -172,20 +172,21 @@ FASTQ_FILE* validate_single_fastq_file(char *f) {
     PRINT_READS_PROCESSED(fd1->cline/4,100000);
     nreads1+=1;
   }
-  printf("\n");
+  if (fastq_verbose && isatty(STDERR_FILENO) && fd1->cline/4 >= 100000) fprintf(stderr,"\n");
   //fastq_destroy(fd1);
   return(fd1);
 }
 
 void print_usage(int verbose_usage) {
 
-  printf("Usage: fastq_info [-r -e -s -q -h] fastq1 [fastq2 file|pe]\n");
+  printf("Usage: fastq_info [-r -e -s -q -v -h] fastq1 [fastq2 file|pe]\n");
   if ( verbose_usage ) {
     printf(" -h  : print this help message\n");
     printf(" -s  : the reads in the two fastq files have the same ordering\n");
     printf(" -e  : do not fail with empty files\n");
     printf(" -q  : do not fail if quality encoding cannot be determined\n");
     printf(" -r  : skip check for duplicated readnames\n");
+    printf(" -v  : verbose mode (print progress and diagnostic info to stderr)\n");
   }
 }
 
@@ -210,12 +211,15 @@ int main(int argc, char **argv ) {
   int nopt=0;
   int c;
   opterr = 0;
-
-  fastq_print_version();
+  fastq_verbose = FALSE;
   
-  while ((c = getopt (argc, argv, "esfrhq")) != -1)
+  while ((c = getopt (argc, argv, "esfrhqv")) != -1)
     switch (c)
       {
+      case 'v':
+	fastq_verbose=TRUE;
+	++nopt;
+	break;
       case 'q':
 	no_encoding_ok=TRUE;
 	++nopt;
@@ -233,6 +237,7 @@ int main(int argc, char **argv ) {
 	++nopt;
 	break;
       case 'h':
+	fastq_print_version();
 	print_usage(TRUE);
 	exit(0);
 	break;
@@ -249,6 +254,8 @@ int main(int argc, char **argv ) {
 	exit(PARAMS_ERROR_EXIT_STATUS);
       }
   
+  if (fastq_verbose) fastq_print_version();
+
   if (argc-nopt<2 || argc-nopt>3) {
     PRINT_ERROR("Invalid number of arguments");
     print_usage(FALSE);
@@ -277,30 +284,31 @@ int main(int argc, char **argv ) {
     fd1=validate_interleaved(argv[1+nopt]);
     num_reads1=fd1->num_rds;
   } else if ( is_paired_data && is_sorted && skip_readname_check ) {
-    fprintf(stderr,"-s option used: assuming that reads have the same ordering in both files\n");
+    if (fastq_verbose) fprintf(stderr,"-s option used: assuming that reads have the same ordering in both files\n");
     fd1=validate_paired_sorted_fastq_file(argv[1+nopt],argv[2+nopt]);
     num_reads1=fd1->num_rds;
     
   } else if ( !is_paired_data && skip_readname_check) {
     // SE & skip readname check
-    fprintf(stderr,"Skipping check for duplicated read names\n");
+    if (fastq_verbose) fprintf(stderr,"Skipping check for duplicated read names\n");
     fd1=validate_single_fastq_file(argv[1+nopt]);
     num_reads1=fd1->num_rds;
   } else {
     // single or pair of fastq file(s)
     fd1=fastq_new(argv[1+nopt],FALSE,"r");
     if ( is_paired_data) fastq_is_pe(fd1);   
-    fprintf(stderr,"DEFAULT_HASHSIZE=%lu\n",(long unsigned int)DEFAULT_HASHSIZE);
+    if (fastq_verbose) fprintf(stderr,"DEFAULT_HASHSIZE=%lu\n",(long unsigned int)DEFAULT_HASHSIZE);
     index=new_hashtable(DEFAULT_HASHSIZE);
     index_mem+=sizeof(hashtable);
-    fprintf(stderr,"Scanning and indexing all reads from %s\n",fd1->filename);
+    if (fastq_verbose) fprintf(stderr,"Scanning and indexing all reads from %s\n",fd1->filename);
     fastq_index_readnames(fd1,index,0,FALSE);
-    fprintf(stderr,"Scanning complete.\n");    
     num_reads1=index->n_entries;
-    fprintf(stderr,"\n");
-    // print some info
-    fprintf(stderr,"Reads processed: %llu\n",index->n_entries);    
-    fprintf(stderr,"Memory used in indexing: ~%ld MB\n",index_mem/1024/1024);
+    if (fastq_verbose) {
+      fprintf(stderr,"Scanning complete.\n\n");
+      // print some info
+      fprintf(stderr,"Reads processed: %llu\n",index->n_entries);    
+      fprintf(stderr,"Memory used in indexing: ~%ld MB\n",index_mem/1024/1024);
+    }
   }
   
   if (num_reads1 == 0 ) {
@@ -322,8 +330,10 @@ int main(int argc, char **argv ) {
 
   // pair-end
   if (argc-nopt ==3 && !is_interleaved && ! is_sorted ) {
-    fprintf(stderr,"File %s processed\n",argv[1+nopt]);  
-    fprintf(stderr,"Next file %s\n",argv[2+nopt]);  
+    if (fastq_verbose) {
+      fprintf(stderr,"File %s processed\n",argv[1+nopt]);  
+      fprintf(stderr,"Next file %s\n",argv[2+nopt]);  
+    }
     // validate the second file and check if all reads are paired
     fd2=fastq_new(argv[2+nopt],FALSE,"r");
     fastq_is_pe(fd2);
@@ -350,7 +360,7 @@ int main(int argc, char **argv ) {
       //replace_dots(start_pos,seq,hdr,hdr2,qual,fdf);
       PRINT_READS_PROCESSED(fd2->cline/4,100000);
     }
-    printf("\n");
+    if (fastq_verbose && isatty(STDERR_FILENO) && fd2->cline/4 >= 100000) fprintf(stderr,"\n");
     //fastq_destroy(fdf);//???
     if (index->n_entries>0 ) {
       PRINT_ERROR("Error in file %s: found %llu unpaired reads",argv[1+nopt],index->n_entries);
@@ -365,16 +375,6 @@ int main(int argc, char **argv ) {
 
   // stats
   // min qual/max qual/read len
-  FILE* out;  
-  out=stderr;
-
-  fprintf(out,"------------------------------------\n");
-  if ( num_reads2>0 ) {
-    fprintf(out,"Number of reads: %lu %lu\n",num_reads1,num_reads2);
-  } else {
-    fprintf(out,"Number of reads: %lu\n",num_reads1);
-  }
-
   char *enc=fastq_qualRange2enc(min_qual,max_qual);
   if ( enc == NULL && no_encoding_ok==FALSE ) {
     if (max_qual>MAX_PHRED_QUAL) {
@@ -384,6 +384,17 @@ int main(int argc, char **argv ) {
     }
 
     exit(FASTQ_FORMAT_ERROR_EXIT_STATUS);
+  }
+
+  if (fastq_verbose) {
+    fprintf(stderr,"------------------------------------\n");
+  }
+
+  FILE* out = stdout;
+  if ( num_reads2>0 ) {
+    fprintf(out,"Number of reads: %lu %lu\n",num_reads1,num_reads2);
+  } else {
+    fprintf(out,"Number of reads: %lu\n",num_reads1);
   }
   fprintf(out,"Quality encoding range: %lu %lu\n",min_qual,max_qual);
 
