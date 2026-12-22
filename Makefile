@@ -1,5 +1,11 @@
 VERSION=0.25.5
 # Requires zlib >= 1.4 and samtools/htslib >= 1.25
+CPPCHECK?=cppcheck
+CPPCHECK_FLAGS?=--language=c --enable=warning,style,performance,portability --suppress=missingIncludeSystem --error-exitcode=1
+SHELLCHECK?=shellcheck
+SHELLCHECK_FLAGS?=
+SH_FILES=sh/* install_deps.sh run_tests.sh tests/*.sh
+
 all:
 	make -C src clean
 	make -C src
@@ -21,6 +27,14 @@ release:
 
 tests: FORCE
 	./run_tests.sh
+
+lint: lint-c lint-sh
+
+lint-c: FORCE
+	$(CPPCHECK) $(CPPCHECK_FLAGS) -Isrc src/*.c src/*.h
+
+lint-sh: FORCE
+	$(SHELLCHECK) $(SHELLCHECK_FLAGS) $(SH_FILES)
 
 FORCE: 
 
